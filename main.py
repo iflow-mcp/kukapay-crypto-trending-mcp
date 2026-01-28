@@ -15,23 +15,24 @@ async def scrape_trending_coins() -> str:
         context = await browser.new_context(
             user_agent='Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36',
             permissions=['geolocation', 'notifications']
-        )        
+        )
+
         page = await context.new_page()
         await page.goto("https://www.coingecko.com/en/highlights/trending-crypto")
-        
+
         # Wait for the page to load key content
         await page.wait_for_selector("table", timeout=60000)
-        
+
         # Get the full HTML content of the page
         html_content = await page.content()
-        
+
         # Convert HTML to Markdown using html2text
         h = html2text.HTML2Text()
         h.ignore_links = True  # Skip links
         h.ignore_images = True  # Skip images
         h.body_width = 0  # Disable line wrapping
         markdown = h.handle(html_content)
-        
+
         await browser.close()
         return markdown
 
@@ -40,7 +41,7 @@ async def scrape_trending_coins() -> str:
 async def get_trending_md_doc() -> str:
     """
     Retrieve a Markdown document containing the CoinGecko trending cryptocurrencies page.
-    
+
     Returns:
         A string containing a Markdown-formatted document representing the full CoinGecko trending page.
         The document includes:
@@ -60,7 +61,7 @@ def parse_trending_md_doc(doc: str) -> str:
 
     Args:
         doc (str): The Markdown document containing the trending coins table.
-    
+
     Returns:
         A string with instructions for the LLM to extract and parse the table.
     """
@@ -73,5 +74,9 @@ The following Markdown document contains the CoinGecko trending cryptocurrencies
 2. Parse the table into JSON, where each coin is an object with fields: rank, name, symbol, price, change_1h, change_24h, change_7d, volume_24h, market_cap.
 """.format(md_doc=doc)
 
-if __name__ == "__main__":
+def main():
+    """Main entry point for the MCP server."""
     mcp.run()
+
+if __name__ == "__main__":
+    main()
